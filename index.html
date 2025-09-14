@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Richi Bank</title>
+  <style>
+    * {margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Arial, sans-serif;}
+    body {background:#f2f5f7; color:#333;}
+
+    /* ===== LOGIN ===== */
+    #login-page {
+      height:100vh; background:linear-gradient(135deg,#00b386,#1f4037); 
+      display:flex; flex-direction:column; align-items:center; justify-content:center; 
+      gap:20px; color:white;
+    }
+    #login-page h1 {font-size:2.2rem; letter-spacing:1px;}
+    #login-page input {
+      width:250px; padding:12px; border:none; border-radius:12px; text-align:center;
+    }
+    #login-page button {
+      padding:12px 20px; border:none; border-radius:12px;
+      background:white; color:#00b386; font-weight:bold; cursor:pointer;
+      transition:0.3s;
+    }
+    #login-page button:hover {background:#e6f9f3;}
+
+    /* ===== DASHBOARD ===== */
+    #dashboard {display:none; padding:20px;}
+    header {display:flex; justify-content:space-between; align-items:center;}
+    header h2 {color:#00b386; display:flex; align-items:center; gap:8px;}
+    .logo {font-size:1.5rem;}
+
+    .balance-card {
+      background:linear-gradient(135deg,#00b386,#1f4037); 
+      color:white; padding:20px; border-radius:18px; margin:20px 0;
+      box-shadow:0 4px 10px rgba(0,0,0,0.2);
+    }
+    .balance-card h3 {opacity:0.9;}
+    .balance-card p {font-size:2rem; font-weight:bold;}
+
+    .actions {display:flex; gap:15px; margin:20px 0; flex-wrap:wrap;}
+    .action-btn {
+      flex:1 1 45%; background:white; color:#00b386; padding:15px; border-radius:16px;
+      text-align:center; font-weight:bold; cursor:pointer; transition:0.3s;
+      box-shadow:0 2px 6px rgba(0,0,0,0.1);
+    }
+    .action-btn:hover {background:#00b386; color:white;}
+
+    /* Cards */
+    .cards {margin:20px 0;}
+    .card {
+      background:#1a1a1a; color:white; padding:20px; border-radius:18px;
+      margin-bottom:15px; position:relative; box-shadow:0 4px 10px rgba(0,0,0,0.3);
+    }
+    .card-number {letter-spacing:3px; margin:10px 0;}
+    .card-type {position:absolute; bottom:10px; right:20px; opacity:0.6;}
+
+    /* Transactions */
+    .transactions h3 {margin:10px 0;}
+    .transaction {
+      display:flex; justify-content:space-between; background:white;
+      padding:12px; border-radius:12px; margin-bottom:10px;
+      box-shadow:0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    /* ===== MODALS ===== */
+    .modal {
+      position:fixed; top:0; left:0; width:100%; height:100%;
+      background:rgba(0,0,0,0.5); display:none; align-items:center; justify-content:center;
+      z-index:10;
+    }
+    .modal-content {
+      background:white; padding:20px; border-radius:18px; width:320px;
+      animation:pop 0.3s ease;
+    }
+    @keyframes pop {0%{transform:scale(0.9); opacity:0;} 100%{transform:scale(1); opacity:1;}}
+    .modal-content h3 {margin-bottom:10px; color:#00b386;}
+    .modal-content input {
+      width:100%; padding:10px; margin:8px 0; border:1px solid #ccc; border-radius:12px;
+    }
+    .modal-content button {
+      padding:10px 15px; border:none; border-radius:12px;
+      margin-top:10px; cursor:pointer;
+    }
+    .btn-primary {background:#00b386; color:white;}
+    .btn-secondary {background:#ccc;}
+
+    /* Beneficiaries page */
+    #beneficiariesPage {
+      display:none; background:white; padding:20px; border-radius:18px; width:320px;
+      max-height:400px; overflow-y:auto;
+    }
+    .beneficiary {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:10px; border-bottom:1px solid #eee;
+    }
+    .beneficiary span {font-weight:500;}
+    .beneficiary button {
+      background:#ff4d4d; color:white; border:none; padding:5px 10px; border-radius:8px; cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="login-page">
+    <h1>💸 Richi Bank</h1>
+    <input type="text" id="username" placeholder="Enter Username">
+    <input type="password" id="pin" placeholder="Enter PIN">
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard">
+    <header>
+      <h2><span class="logo">💸</span> Richi Bank</h2>
+      <span>⚙️</span>
+    </header>
+
+    <div class="balance-card">
+      <h3>Main Wallet</h3>
+      <p>₦ <span id="balance">250000</span>.00</p>
+    </div>
+
+    <div class="actions">
+      <div class="action-btn" onclick="openModal('transfer')">Transfer</div>
+      <div class="action-btn" onclick="openModal('fund')">Fund Wallet</div>
+      <div class="action-btn" onclick="alert('Airtime feature coming soon!')">Airtime</div>
+      <div class="action-btn" onclick="alert('Bills feature coming soon!')">Bills</div>
+    </div>
+
+    <div class="cards">
+      <h3>My Cards</h3>
+      <div class="card">
+        <h4>Virtual Visa</h4>
+        <p class="card-number">**** **** **** 4521</p>
+        <p>Exp: 12/28</p>
+        <span class="card-type">VISA</span>
+      </div>
+    </div>
+
+    <div class="transactions">
+      <h3>Recent Transactions</h3>
+      <div id="transaction-list">
+        <div class="transaction"><span>Transfer to John</span><span>-₦10000</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSFER MODAL -->
+  <div class="modal" id="transferModal">
+    <div class="modal-content">
+      <h3>Transfer Money</h3>
+      <input type="text" id="recipient" placeholder="Recipient Name">
+      <input type="text" id="account" placeholder="Account Number">
+      <input type="number" id="amount" placeholder="Amount">
+      <button class="btn-primary" onclick="makeTransfer()">Send</button>
+      <button class="btn-secondary" onclick="toggleBeneficiaries()">Beneficiaries</button>
+      <button class="btn-secondary" onclick="closeModal('transfer')">Cancel</button>
+
+      <!-- Beneficiaries Page -->
+      <div id="beneficiariesPage">
+        <h3>Saved Beneficiaries</h3>
+        <div id="beneficiariesList"></div>
+        <button class="btn-secondary" onclick="backToTransfer()">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FUND MODAL -->
+  <div class="modal" id="fundModal">
+    <div class="modal-content">
+      <h3>Fund Wallet</h3>
+      <input type="number" id="fundAmount" placeholder="Enter Amount">
+      <button class="btn-primary" onclick="fundWallet()">Add Money</button>
+      <button class="btn-secondary" onclick="closeModal('fund')">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    let balance = 250000;
+    let beneficiaries = [];
+
+    function login(){
+      let user = document.getElementById("username").value;
+      let pin = document.getElementById("pin").value;
+      if(user && pin){
+        document.getElementById("login-page").style.display="none";
+        document.getElementById("dashboard").style.display="block";
+      } else {
+        alert("Enter username and PIN!");
+      }
+    }
+
+    function openModal(type){
+      document.getElementById(type+"Modal").style.display="flex";
+    }
+
+    function closeModal(type){
+      document.getElementById(type+"Modal").style.display="none";
+      backToTransfer();
+    }
+
+    function makeTransfer(){
+      let recipient = document.getElementById("recipient").value;
+      let account = document.getElementById("account").value;
+      let amount = parseFloat(document.getElementById("amount").value);
+
+      if(recipient && account && amount && amount > 0 && amount <= balance){
+        balance -= amount;
+        document.getElementById("balance").innerText = balance;
+
+        let newTransaction = document.createElement("div");
+        newTransaction.className = "transaction";
+        newTransaction.innerHTML = `<span>Transfer to ${recipient}</span><span>-₦${amount}</span>`;
+        document.getElementById("transaction-list").prepend(newTransaction);
+
+        // Save beneficiary
+        if(!beneficiaries.find(b=>b.account===account)){
+          beneficiaries.push({name:recipient, account:account});
+        }
+
+        alert(`Transfer of ₦${amount} to ${recipient} successful!`);
+        closeModal("transfer");
+      } else {
+        alert("Invalid input or insufficient funds!");
+      }
+    }
+
+    function fundWallet(){
+      let amount = parseFloat(document.getElementById("fundAmount").value);
+      if(amount && amount > 0){
+        balance += amount;
+        document.getElementById("balance").innerText = balance;
+
+        let newTransaction = document.createElement("div");
+        newTransaction.className = "transaction";
+        newTransaction.innerHTML = `<span>Wallet Funding</span><span>+₦${amount}</span>`;
+        document.getElementById("transaction-list").prepend(newTransaction);
+
+        alert(`Wallet funded with ₦${amount}!`);
+        closeModal("fund");
+      }
+    }
+
+    function toggleBeneficiaries(){
+      document.querySelector(".modal-content h3").style.display="none";
+      document.querySelectorAll("#recipient, #account, #amount, .btn-primary").forEach(e=>e.style.display="none");
+      document.getElementById("beneficiariesPage").style.display="block";
+      renderBeneficiaries();
+    }
+
+    function backToTransfer(){
+      document.querySelector(".modal-content h3").style.display="block";
+      document.querySelectorAll("#recipient, #account, #amount, .btn-primary").forEach(e=>e.style.display="block");
+      document.getElementById("beneficiariesPage").style.display="none";
+    }
+
+    function renderBeneficiaries(){
+      let list = document.getElementById("beneficiariesList");
+      list.innerHTML = "";
+      beneficiaries.forEach((b,i)=>{
+        let div = document.createElement("div");
+        div.className="beneficiary";
+        div.innerHTML = `<span>${b.name} - ${b.account}</span>
+          <div>
+            <button onclick="useBeneficiary(${i})">Use</button>
+            <button onclick="deleteBeneficiary(${i})">X</button>
+          </div>`;
+        list.appendChild(div);
+      });
+    }
+
+    function useBeneficiary(index){
+      let b = beneficiaries[index];
+      document.getElementById("recipient").value = b.name;
+      document.getElementById("account").value = b.account;
+      backToTransfer();
+    }
+
+    function deleteBeneficiary(index){
+      beneficiaries.splice(index,1);
+      renderBeneficiaries();
+    }
+  </script>
+
+</body>
+</html>
